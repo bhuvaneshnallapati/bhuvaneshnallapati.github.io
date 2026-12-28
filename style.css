@@ -11,6 +11,18 @@
 
 body { margin: 0; }
 
+body.homepage { position: relative; isolation: isolate; min-height: 100vh; }
+body.homepage::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  background: linear-gradient(rgba(10, 14, 16, .52), rgba(10, 14, 16, .68)),
+              url("assets/mountain-background.png") center / cover no-repeat;
+  filter: blur(14px);
+  pointer-events: none;
+}
+
 .page {
   width: min(100% - 40px, 620px);
   margin: 0 auto;
