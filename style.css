@@ -52,6 +52,7 @@ strong { font-weight: 700; }
 cite { font-style: italic; }
 
 .article-nav { margin-bottom: 28px; font-size: .85rem; }
+.article-body .article-disclosure { margin-bottom: 12px; color: #a9a9a4; font-size: .72rem; line-height: 1.4; }
 .article-lead { color: #c6c4bd; font-size: 1.1rem; }
 .article-body h2 { margin-top: 38px; }
 .article-body p { margin-bottom: 22px; }
