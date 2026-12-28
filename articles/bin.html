@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17191b" />
+    <meta name="description" content="Bhuvanesh Nallapati explains Binlytic, a vision-guided waste sorting prototype." />
+    <title>Bin — Bhuvanesh Nallapati</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../style.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <nav class="article-nav" aria-label="Back to homepage"><a href="../index.html">← Bhuvanesh Nallapati</a></nav>
+      <article class="article-body">
+        <h1>Bin</h1>
+        <p class="article-lead">What it takes to turn a camera’s guess into a cautious physical decision.</p>
+
+        <p>Binlytic began with a deceptively small question: if a person holds an object in front of a camera, which bin should open? Recycling instructions are local, packaging is ambiguous, and a wrong answer becomes a physical action when a motor moves a lid. That made Binlytic more interesting to me than a simple image classifier. It is a prototype that connects computer vision, local waste rules, sensors, and actuators, while trying to leave room for uncertainty.</p>
+
+        <h2>Seeing is not sorting</h2>
+        <p>The visual model is based on CLIP, which compares an image with text descriptions in a shared embedding space. The program looks at tight and wide camera crops and compares them with descriptions of broad object families. The output is a similarity score, not a laboratory test of what the item is made of. A camera may recognize something that resembles a cup, but it cannot reliably measure whether the cup is greasy, whether a package has a hidden liner, or whether an aerosol can is empty. Those distinctions can change the disposal rule.</p>
+
+        <p>For image and text vectors, the core comparison is cosine similarity. If \(v\) represents an image and \(t_i\) represents a candidate description, their score is the normalized dot product below. A larger score means the pair is closer in the model’s embedding space. It does not mean “there is an 88% chance this is recyclable.” That distinction matters because a numeric score can look much more certain than the underlying image.</p>
+
+        <div class="equation">\[s_i=\frac{v\cdot t_i}{\lVert v\rVert\lVert t_i\rVert},\qquad \Delta=s_{(1)}-s_{(2)}.\]</div>
+
+        <p>Binlytic therefore pays attention to both the leading score and the gap, Δ, between the leading and second-place candidates. A low top score suggests the object may be unfamiliar; a small gap suggests the model cannot distinguish its best guesses. The repository also describes a check for conflicting “clean” and “dirty” interpretations. When the evidence is weak, the system sends a no-action signal rather than opening a lid. This is the most useful rule in the project: uncertainty has an explicit path through the software.</p>
+
+        <p>The tight and wide crops help with two different kinds of context. A tight crop can emphasize the object; a wider crop can retain clues about how it is held and what surrounds it. An abstract way to write the combination is \(\bar s_i=(s_{i,\mathrm{tight}}+s_{i,\mathrm{wide}})/2\). Even if both crops agree, they are still views of the same scene, not independent measurements of the object’s material. A wrapper that looks like cardboard may contain a coating; an apparently ordinary container may be contaminated. The model’s visual evidence must therefore pass through explicit decision rules.</p>
+
+        <h2>The abstention rule</h2>
+        <p>A safe classifier needs an answer for “I do not know.” Write the top score as \(s_{(1)}\), the runner-up as \(s_{(2)}\), a minimum score as \(\tau_s\), and a minimum margin as \(\tau_\Delta\). One simplified gate would allow a candidate only when \(s_{(1)}\ge\tau_s\) and \(s_{(1)}-s_{(2)}\ge\tau_\Delta\). Binlytic also has special checks for clean-versus-dirty conflicts, hands or empty frames, and repeated agreement across camera observations. These extra gates matter because a two-number threshold cannot express every disposal risk.</p>
+
+        <div class="equation">\[\mathrm{accept}=\bigl(s_{(1)}\ge\tau_s\bigr)\land\bigl(\Delta\ge\tau_\Delta\bigr)\land\mathrm{context\_checks}.\]</div>
+
+        <p>There is no universal threshold that is “correct” for every bin. Lowering \(\tau_s\) may increase the number of items automatically sorted, but it may also increase wrong openings. Raising it may reduce errors while sending more people to the unknown path. In statistics this is a coverage-versus-error tradeoff. I would measure both: the fraction of presented objects for which the system acts, and the error rate among those acted-on objects. Reporting only accuracy on easy examples hides how often the system abstains or fails on unfamiliar packaging.</p>
+
+        <h2>A local rule sits between recognition and action</h2>
+        <p>An image model can propose an object family, but the destination depends on the place where the bin stands. Binlytic keeps editable local rules that map recognized families to recycling, compost, garbage, hazardous, or unknown. The repository uses Toronto-oriented defaults and says these should be checked against the local waste contractor before a real deployment. That separation is deliberate. Updating a city rule should not require retraining the vision model, and changing a camera prompt should not silently rewrite a disposal policy.</p>
+
+        <p>Mathematically, the model proposes a visual class \(\hat c=\arg\max_i\bar s_i\); the local rule table then computes a destination \(b=f_{\mathrm{local}}(\hat c)\). This separation lets the same recognition pipeline be tested under different municipal rules. It also exposes a limitation: if the correct destination depends on a condition the image cannot observe, \(f_{\mathrm{local}}\) has too little information. The correct engineering answer in that case is an unknown or human-inspection route, not a more confident label.</p>
+
+        <p>Hazardous objects deserve their own route. The project includes categories such as batteries, vapes, aerosols, sharps, chemicals, and bulbs. A mistaken “ordinary recycling” decision for these items has a different cost from misrouting a piece of paper. Binlytic also keeps hazardous examples out of its automatic learning flow. That is a sensible limit for a prototype: the system can collect examples, but it should not grow confident about dangerous items simply because three images happen to look alike.</p>
+
+        <h2>Wait for a stable answer</h2>
+        <p>Single frames are unreliable. A hand can block the object, lighting can shift, and the camera may catch a transition between two items. Binlytic checks several camera observations and requires a destination to win two of three votes before issuing an action. The controller receives a compact command: R for recycling, C for compost, G for garbage, H for hazardous, U for unknown, or N for no action. N is also what the system uses while it is still checking. Empty backgrounds and hands should not cause a bin to open.</p>
+
+        <p>There is a useful mathematical intuition here, with a strong caveat. If independent frames each had the same error probability \(p\), the chance that a two-of-three majority is wrong would be:</p>
+
+        <div class="equation">\[P(\mathrm{wrong\ majority})=\binom32p^2(1-p)+p^3=3p^2-2p^3.\]</div>
+
+        <p>At \(p=0.1\), that is 0.028, or 2.8%, versus 10% for one frame. Real video frames are correlated, so this is not a measured Binlytic error rate and may overstate the improvement. If the same glare appears in all three frames, the votes may all be wrong together. The calculation only shows why repeated agreement can be valuable when the observations bring genuinely new information.</p>
+
+        <h2>Make the software meet the mechanism</h2>
+        <p>The repository documents a three-servo controller sketch. Garbage and recycling lids close after a timed interval; the compost path uses an ultrasonic confirmation within a specified range before closing. In the dashboard, a disposal count is recorded only after the final AI result and a matching ultrasonic event. That is a small but important distinction between “the model wanted a lid to open” and “the system observed a completed interaction.” The displayed bin-full status is not live sensing in this prototype, and the Arduino connection is reported online only when the configured serial device is present.</p>
+
+        <p>Ultrasonic range itself comes from a time-of-flight measurement. A pulse travels from the sensor to the object and back, so \(d=c\Delta t/2\), where \(c\) is the speed of sound and \(\Delta t\) is the round-trip time. With \(c\approx343\,\mathrm{m/s}\), an object 5 cm away produces a return after about \(2(0.05)/343\approx0.000292\,\mathrm s\), or 0.292 ms. Temperature, sensor placement, and reflections affect a real reading. The calculation explains why an ultrasonic event can help confirm an interaction but cannot prove that an item went into the correct compartment.</p>
+
+        <p>There is also an unknown-item loop. A low-confidence case can save an image, embedding, and leading matches. If three visually similar captures independently suggest the same safe existing category, the system may create a learned image prototype. This is a form of local adaptation, not proof of a new material category. It can help with repeated objects in one environment, but it remains vulnerable to bad lighting, similar packaging, and bad original labels. Keeping the learned category tied to a known safe route limits what an error can do.</p>
+
+        <h2>How I would measure progress</h2>
+        <p>A sorting system needs more than a gallery of successful examples. I would keep a labeled test set with ordinary, dirty, hazardous, unfamiliar, and visually confusing items, and record whether the system opened a bin, abstained, or chose the wrong destination. For a particular route, precision is \(\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})\): among items sent there, how many belonged there? Recall is \(\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})\): among items that belonged there, how many did the system catch? Both matter, but the importance differs by route. For hazardous waste, a false safe-bin opening can be much more serious than an abstention.</p>
+
+        <p>Suppose a hypothetical test contains 100 items, and Binlytic acts on 70. If 63 of those actions are correct, the accepted-case accuracy is \(63/70=90\%\), while coverage is \(70/100=70\%\). Saying “90% accurate” without the 30 abstentions would give an incomplete picture. If the system instead acts on 90 items and gets 72 correct, coverage rises to 90% but accepted-case accuracy falls to 80%. Neither operating point is automatically better; the consequences of wrong recycling, compost, garbage, and hazardous decisions determine the choice. These numbers are an evaluation example, not test results from the project.</p>
+
+        <p>I would also measure time from a stable camera view to a command, how often a command lacks a matching sensor event, and how often one object triggers more than one count. These are system metrics, not model metrics. A perfect classifier paired with a stuck servo or a noisy sensor is still a poor bin. The dashboard’s history makes those failures easier to inspect because it records decisions and confirmed events separately.</p>
+
+        <h2>What the demo proves</h2>
+        <p>The public web demo is a read-only presentation with sample data; it is not a live webcam and Arduino installation. The repository is clearer evidence of the actual design: the camera pipeline, classification gates, local mapping, controller commands, and dashboard accounting. I like that boundary. A prototype can show an idea without pretending it has solved every waste stream, every municipality, and every messy object a person might present.</p>
+
+        <p>Binlytic’s central lesson is that an AI answer is only one input to a decision. The object must be visible, the model’s alternatives must be separated enough to trust, the local rule must be known, repeated observations must agree, and the mechanism should confirm what happened. The most responsible outcome is sometimes a closed lid and a request for human judgment. That is still useful automation: it handles clearer cases and makes the uncertain ones visible.</p>
+      </article>
+      <footer class="article-notes">
+        <p>Project references: <a href="https://github.com/BhuvaneshN09/BinlyticAI">BinlyticAI repository</a> and <a href="https://binlytic.vercel.app/">read-only demo</a>.</p>
+        <p><a href="../index.html">← All articles</a></p>
+      </footer>
+    </main>
+  </body>
+</html>
