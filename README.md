@@ -16,4 +16,4 @@ Then visit <http://localhost:8000/>.
 
 ## GitHub Pages
 
-The site is published from the root of the public [`bhuvaneshn09.github.io`](https://github.com/BhuvaneshN09/bhuvaneshn09.github.io) repository. Its intended URL is <https://bhuvaneshn09.github.io/>. This source checkout also tracks the private `PersonalSite` repository.
+The site is published from the root of this repository at <https://bhuvaneshn09.github.io/>.
