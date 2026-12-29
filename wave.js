@@ -23,9 +23,10 @@
     }
 
     const amplitude = Math.min(105, height * 0.15);
+    const travel = motionPreference.matches ? 0 : (time * 0.0007) % (Math.PI * 2);
     context.beginPath();
     for (let x = 0; x <= width + 3; x += 3) {
-      const y = height / 2 + amplitude * Math.sin((x / width) * Math.PI * 2 + Math.PI / 2);
+      const y = height / 2 + amplitude * Math.sin((x / width) * Math.PI * 2 + Math.PI / 2 - travel);
       if (x === 0) context.moveTo(x, y);
       else context.lineTo(x, y);
     }
