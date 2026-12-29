@@ -53,6 +53,13 @@ body { margin: 0; min-height: 100vh; background: var(--page-background); }
   padding: 31px 0 100px;
 }
 
+.top-contact { margin-bottom: 16px; font-size: .75rem; line-height: 1.4; }
+
+body.contact-page { display: grid; place-items: center; }
+.contact-details { width: min(100% - 40px, 620px); text-align: center; }
+.contact-details p { margin: 0; overflow-wrap: anywhere; }
+.contact-details p + p { margin-top: 16px; }
+
 h1, h2, p, ul { margin-top: 0; }
 
 h1 {
