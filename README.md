@@ -1,6 +1,6 @@
 # Bhuvanesh Nallapati's personal site
 
-A minimal, dark, text-led personal site with three long-form articles. All paths are relative, so the files can be published on GitHub Pages without a build step.
+A minimal, text-led personal site with three long-form articles. Visitors can switch between day and night modes; the site remembers their choice. All paths are relative, so the files can be published on GitHub Pages without a build step.
 
 Article equations are written in LaTeX and rendered with MathJax from jsDelivr. The local preview needs an internet connection to typeset them.
 
