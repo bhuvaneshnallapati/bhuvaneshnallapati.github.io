@@ -4,9 +4,7 @@
   let saved;
   try { saved = window.localStorage.getItem(key); } catch (_) { /* Storage is optional. */ }
 
-  let theme = saved === "day" || saved === "night"
-    ? saved
-    : window.matchMedia("(prefers-color-scheme: light)").matches ? "day" : "night";
+  let theme = saved === "day" ? "day" : "night";
 
   function applyTheme(announce = false) {
     root.dataset.theme = theme;
