@@ -31,6 +31,16 @@
 
 body { margin: 0; min-height: 100vh; background: var(--page-background); }
 
+body.homepage, body.contact-page { isolation: isolate; }
+.sine-wave {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .theme-control { margin: -15px 0 24px; font-size: .75rem; line-height: 1.4; }
 .theme-toggle {
   padding: 0;
@@ -53,7 +63,28 @@ body { margin: 0; min-height: 100vh; background: var(--page-background); }
   padding: 31px 0 100px;
 }
 
-.top-contact { margin-bottom: 16px; font-size: .75rem; line-height: 1.4; }
+.home-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 15px; }
+.home-header h1 { margin: 0; }
+.home-header form { flex: none; margin: 0; }
+.contact-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  background: var(--page-background);
+  color: var(--text);
+  font: inherit;
+  font-size: .62rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.contact-button:hover { color: var(--hover); border-color: var(--hover); }
+.contact-button:focus-visible { outline: 2px solid var(--hover); outline-offset: 4px; }
 
 body.contact-page { display: grid; place-items: center; }
 .contact-details { width: min(100% - 40px, 620px); text-align: center; }
@@ -116,5 +147,7 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
   :root { font-size: 18px; }
   .page { width: min(100% - 36px, 620px); padding-top: 26px; padding-bottom: 70px; }
   h1 { margin-bottom: 23px; }
+  .home-header { gap: 12px; }
+  .contact-button { width: 70px; height: 70px; }
   section { margin-top: 32px; }
 }

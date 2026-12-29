@@ -36,12 +36,18 @@
     </script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <script src="theme.js?v=20261229-2"></script>
-    <link rel="stylesheet" href="style.css?v=20261229-2" />
+    <script defer src="wave.js?v=20261229-1"></script>
+    <link rel="stylesheet" href="style.css?v=20261229-3" />
   </head>
   <body class="homepage">
+    <canvas class="sine-wave" data-sine-wave aria-hidden="true"></canvas>
     <main class="page">
-      <nav class="top-contact" aria-label="Contact"><a href="contact.html">Contact / Request Resume — Bhuvanesh Nallapati</a></nav>
-      <h1>Bhuvanesh Nallapati</h1>
+      <header class="home-header">
+        <h1>Bhuvanesh Nallapati</h1>
+        <form action="contact.html" method="get">
+          <button class="contact-button" type="submit" aria-label="Contact or request a resume"><span>Contact</span><span>Resume</span></button>
+        </form>
+      </header>
       <div class="theme-control">
         <button class="theme-toggle" data-theme-toggle type="button">Day mode</button>
         <span class="visually-hidden" data-theme-status role="status"></span>
