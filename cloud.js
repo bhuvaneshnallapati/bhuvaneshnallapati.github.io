@@ -20,7 +20,7 @@
   }
 
   function paint(time) {
-    const rotation = (time / 6000 * 360) % 360;
+    const rotation = (time / 3000 * 360) % 360;
     stops.forEach((stop, index) => {
       stop.setAttribute("stop-color", colorAt((index * 72 + rotation) % 360));
     });

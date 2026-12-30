@@ -95,8 +95,8 @@ body.contact-page { isolation: isolate; }
   line-height: 1.2;
   cursor: pointer;
 }
-.contact-cloud { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--page-background); stroke-width: 2; transform: translateY(-5px); }
-.contact-button span { position: relative; transform: translateX(2px); }
+.contact-cloud { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--page-background); stroke-width: 4; transform: translateY(-5px); }
+.contact-button span { position: relative; transform: translate(2px, 5px); }
 .contact-button:hover { color: var(--hover); }
 .contact-button:focus-visible { outline: 2px solid var(--hover); outline-offset: 4px; }
 
