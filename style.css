@@ -41,18 +41,31 @@ body.contact-page { isolation: isolate; }
   pointer-events: none;
 }
 
-.theme-control { margin: -15px 0 24px; font-size: .75rem; line-height: 1.4; }
+.theme-control { margin: -13px 0 23px; height: 30px; }
 .theme-toggle {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
+  overflow: hidden;
   background: none;
   color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
   cursor: pointer;
 }
+.theme-symbol {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: transform .48s ease, opacity .48s ease;
+}
+.theme-symbol svg { width: 21px; height: 21px; }
+.theme-sun { transform: translateY(130%) rotate(-30deg); opacity: 0; }
+.theme-moon { transform: translateY(0) rotate(0); opacity: 1; }
+:root[data-theme="day"] .theme-sun { transform: translateY(0) rotate(0); opacity: 1; }
+:root[data-theme="day"] .theme-moon { transform: translateY(130%) rotate(30deg); opacity: 0; }
 .theme-toggle:hover { color: var(--hover); }
 .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -90,6 +103,19 @@ body.contact-page { display: grid; place-items: center; }
 .contact-details { width: min(100% - 40px, 620px); text-align: center; text-shadow: 0 0 5px var(--page-background), 0 0 10px var(--page-background); }
 .contact-details p { margin: 0; overflow-wrap: anywhere; }
 .contact-details p + p { margin-top: 16px; }
+.back-form { margin: 32px 0 0; }
+.back-button {
+  padding: 6px 17px;
+  border: 1px solid var(--text);
+  border-radius: 999px;
+  background: var(--page-background);
+  color: var(--text);
+  font: inherit;
+  font-size: .75rem;
+  cursor: pointer;
+}
+.back-button:hover { color: var(--hover); border-color: var(--hover); }
+.back-button:focus-visible { outline: 2px solid var(--hover); outline-offset: 3px; }
 
 h1, h2, p, ul { margin-top: 0; }
 
@@ -150,4 +176,8 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
   .home-header { gap: 12px; }
   .contact-button { width: 68px; height: 68px; }
   section { margin-top: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-symbol { transition: none; }
 }
